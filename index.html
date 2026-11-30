@@ -261,7 +261,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       <button class="pill home-btn" id="homeBtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span data-i18n="home">Home</span></button>
       <div class="hud" id="hud">
         <div class="pill"><small data-i18n="time">TIME</small><span id="timer">0.0s</span></div>
-        <div class="pill score"><small data-i18n="score">SCORE</small><span id="score">0</span></div>
       </div>
       <div class="lang"><button data-lang="en" class="on">EN</button><button data-lang="zh">中文</button></div>
     </div>
@@ -294,7 +293,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
     <div class="feat" id="resFeat"></div>
     <div class="stats">
       <div class="stat"><div class="k" data-i18n="time">TIME</div><div class="v" id="resTime"></div></div>
-      <div class="stat"><div class="k" data-i18n="score">SCORE</div><div class="v" id="resScore"></div></div>
+      <div class="stat"><div class="k" data-i18n="mistakes">MISTAKES</div><div class="v" id="resMiss"></div></div>
     </div>
     <div class="breakdown" id="resBreak"></div>
     <div class="reward" id="resReward"></div>
@@ -392,7 +391,7 @@ const CATEGORIES = [
       { en:'Class analytics', zh:'分析班級學習表現' } ] },
 ];
 
-const SCORING = { perCard:100, perfect:200, speed:100, speedSeconds:10 };
+const BONUS_SECONDS = 10;   // finish within this time with zero mistakes -> keycap + phone stand
 const IDLE_SECONDS = 60;
 
 const COUNTRIES = ['Australia','Bangladesh','Brunei','Cambodia','China','Hong Kong','India','Indonesia','Japan','Korea','Laos','Macao','Malaysia','Mongolia','Myanmar','Nepal','New Zealand','Pakistan','Philippines','Singapore','Sri Lanka','Taiwan','Thailand','Vietnam'];
@@ -400,28 +399,28 @@ const ROLES = [ {id:'teacher',en:'Educator',zh:'教育工作者'}, {id:'student'
 
 const I18N = {
   en:{ subtitle:'How well do you know Code Judger?', step1:"Pick the feature you're most curious about",
-    step2:'Drag its 3 matching cards into the glowing box', step3:'Finish with no mistakes for a bonus prize!',
-    home:'Home', pickFirst:'Pick a feature above first ↑', start:'START GAME', footnote:'About 30 seconds · No sign-up needed', time:'TIME', score:'SCORE',
+    step2:'Drag its 3 matching cards into the glowing box', step3:'Finish in 10s with no mistakes for a bonus prize!',
+    home:'Home', pickFirst:'Pick a feature above first ↑', start:'START GAME', footnote:'About 30 seconds · No sign-up needed', time:'TIME', mistakes:'MISTAKES',
     choose:'Which feature do you want to explore?', chooseHint:'Tap a feature to start – then find its 3 cards below',
     youChose:n=>`You chose <span class="hl">${n}</span>!`, find:'Drag its 3 features into the glowing box ↑',
     dragMe:'Drag the card up into the glowing box ↑', good:['Correct!','Nice!','Great Job!'], bad:'Oops! Try again!',
     leaveInfo:'Leave your info (optional)', replay:'Play Again', menu:'Main Menu',
-    perfectReward:'Perfect! Keycap + Phone Stand', normalReward:'You won a Keycap!',
+    perfectReward:'Amazing! Keycap + Phone Stand', normalReward:'You won a Keycap!',
     perfectTip:'Zero mistakes', idle:s=>`Returning to the main menu in ${s}s`,
-    bCards:'Cards', bPerfect:'Perfect', bSpeed:'Speed',
+    bNoMiss:'No mistakes', bFast:'Within 10s', bonusRule:'Bonus phone stand: finish within 10s with no mistakes',
     infoTitle:'Nice to meet you!', infoDesc:'All fields are optional. You can skip this.', country:'Country / Region',
     selectCountry:'— Select —', otherCountry:'Other', otherPh:'Type your country', name:'Name or nickname', optional:'(optional)', role:'I am a…',
     privacy:'Saved only on this device for event statistics. No email or contact details are collected.',
     skip:'Skip', save:'Save', thanks:'Thank you!' },
   zh:{ subtitle:'你有多了解 Code Judger？', step1:'選一個你最感興趣的功能', step2:'把屬於它的 3 張卡片拖進發光的框框',
-    step3:'零失誤完成，再加碼送獎品！', home:'首頁', pickFirst:'請先點選上方的一個功能 ↑', start:'開始遊戲', footnote:'約 30 秒 · 免註冊', time:'時間', score:'分數',
+    step3:'10 秒內零失誤完成，加碼送手機支架！', home:'首頁', pickFirst:'請先點選上方的一個功能 ↑', start:'開始遊戲', footnote:'約 30 秒 · 免註冊', time:'時間', mistakes:'答錯',
     choose:'你想認識哪一個功能？', chooseHint:'點選一個功能開始，再從下方找出它的 3 張卡片',
     youChose:n=>`你選擇了 <span class="hl">${n}</span>！`, find:'把屬於它的 3 張卡片拖進上方發光的框框 ↑',
     dragMe:'請把卡片往上拖進發光的框框 ↑', good:['答對了！','太棒了！','好厲害！'], bad:'Oops！再試一次！',
     leaveInfo:'留下資料（選填）', replay:'再玩一次', menu:'回到首頁',
-    perfectReward:'Perfect！鍵帽＋手機支架', normalReward:'恭喜獲得鍵帽！',
+    perfectReward:'太厲害了！鍵帽＋手機支架', normalReward:'恭喜獲得鍵帽！',
     perfectTip:'零失誤', idle:s=>`${s} 秒後自動回到首頁`,
-    bCards:'卡片', bPerfect:'零失誤', bSpeed:'速度',
+    bNoMiss:'零失誤', bFast:'10 秒內完成', bonusRule:'加碼手機支架：10 秒內完成且沒有答錯',
     infoTitle:'很高興認識你！', infoDesc:'以下皆為選填，可直接跳過。', country:'國家／地區',
     selectCountry:'— 請選擇 —', otherCountry:'其他', otherPh:'請輸入國家', name:'稱呼或姓名', optional:'（選填）', role:'我是…',
     privacy:'資料僅儲存在本裝置，作為活動統計使用，不收集 Email 或聯絡方式。',
@@ -434,7 +433,7 @@ const I18N = {
 const $ = s => document.querySelector(s);
 let lang = 'en';
 const t = k => I18N[lang][k];
-const S = { cat:null, placed:0, mistakes:0, score:0, start:0, timerId:null, phase:'home', lastRecordId:null, elapsed:0 };
+const S = { cat:null, placed:0, mistakes:0, start:0, timerId:null, phase:'home', lastRecordId:null, elapsed:0 };
 
 const STORE_KEY = 'cj-apicta-plays-v1';
 function loadPlays(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }catch(e){ return []; } }
@@ -496,15 +495,15 @@ function renderCats(){
    ===================================================================== */
 function goHome(){
   stopTimer(); clearIdle(); closeModals();
-  Object.assign(S,{cat:null,placed:0,mistakes:0,score:0,phase:'home'});
+  Object.assign(S,{cat:null,placed:0,mistakes:0,phase:'home'});
   show('home');
 }
 
 function goChoose(){
   stopTimer(); clearIdle(); closeModals();
-  Object.assign(S,{cat:null,placed:0,mistakes:0,score:0,phase:'choose',elapsed:0});
+  Object.assign(S,{cat:null,placed:0,mistakes:0,phase:'choose',elapsed:0});
   $('#prompt').textContent = t('choose'); $('#hint').textContent = t('chooseHint');
-  $('#timer').textContent = '0.0s'; $('#score').textContent = '0';
+  $('#timer').textContent = '0.0s';
   $('#play').classList.add('choose-mode');
   $('#feedback').className = 'feedback'; $('#feedback').innerHTML = '';
   renderCats(); show('play');
@@ -631,7 +630,7 @@ function onCorrect(el, target){
   el.classList.add('gone');
   el.style.transform = `translate(${dx}px,${dy}px) scale(.15)`;
   setTimeout(()=>el.classList.add('locked'), 460);
-  S.placed++; S.score += SCORING.perCard; $('#score').textContent = S.score;
+  S.placed++;
   const slots = target.querySelectorAll('.slot'); if(slots[S.placed-1]) slots[S.placed-1].classList.add('on');
   target.classList.remove('flash-good'); void target.offsetWidth; target.classList.add('flash-good');
   const g = t('good'); feedback(g[(S.placed-1)%g.length], 'good');
@@ -654,18 +653,17 @@ let lastResult = null;
 function finish(){
   stopTimer();
   S.elapsed = (performance.now()-S.start)/1000;
-  const perfect = S.mistakes===0;
-  const fast = S.elapsed <= SCORING.speedSeconds;
-  const total = 3*SCORING.perCard + (perfect?SCORING.perfect:0) + (fast?SCORING.speed:0);
-  lastResult = { cat:S.cat, time:S.elapsed, perfect, fast, total, mistakes:S.mistakes };
-  S.score = total; $('#score').textContent = total;
+  const noMiss = S.mistakes===0;
+  const fast = S.elapsed <= BONUS_SECONDS;
+  const bonus = noMiss && fast;   // keycap + phone stand; everyone who finishes gets a keycap
+  lastResult = { cat:S.cat, time:S.elapsed, noMiss, fast, bonus, mistakes:S.mistakes };
   const rec = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), ts:new Date().toISOString(),
-    category:S.cat.id, categoryName:S.cat.en, seconds:+S.elapsed.toFixed(1), score:total, mistakes:S.mistakes, perfect, lang,
+    category:S.cat.id, categoryName:S.cat.en, seconds:+S.elapsed.toFixed(1), mistakes:S.mistakes, bonus, lang,
     country:'', name:'', role:'' };
   const plays = loadPlays(); plays.push(rec); savePlays(plays);
   S.lastRecordId = rec.id;
   S.phase = 'result';
-  setTimeout(()=>{ renderResult(); show('result'); confetti(perfect?120:60); startIdle(); }, 650);
+  setTimeout(()=>{ renderResult(); show('result'); confetti(bonus?120:60); startIdle(); }, 650);
 }
 
 function renderResult(){
@@ -675,13 +673,11 @@ function renderResult(){
   $('#resTag').textContent = lang==='en' ? r.cat.tagEn : r.cat.tagZh;
   $('#resFeat').innerHTML = r.cat.cards.map(c=>`<span>${c[lang]}</span>`).join('');
   $('#resTime').textContent = r.time.toFixed(1)+'s';
-  $('#resScore').textContent = r.total;
-  const parts = [`${t('bCards')} <b>+${3*SCORING.perCard}</b>`];
-  parts.push(`${t('bPerfect')} <b>${r.perfect?'+'+SCORING.perfect:'+0'}</b>`);
-  parts.push(`${t('bSpeed')} (≤${SCORING.speedSeconds}s) <b>${r.fast?'+'+SCORING.speed:'+0'}</b>`);
-  $('#resBreak').innerHTML = parts.join(' &nbsp;·&nbsp; ');
-  $('#resReward').classList.toggle('perfect', r.perfect);
-  $('#resReward').innerHTML = r.perfect
+  $('#resMiss').textContent = r.mistakes;
+  $('#resBreak').innerHTML = r.bonus ? '' :
+    `${t('bonusRule')}<br>${r.noMiss?'✓':'✗'} ${t('bNoMiss')} &nbsp;·&nbsp; ${r.fast?'✓':'✗'} ${t('bFast')}`;
+  $('#resReward').classList.toggle('perfect', r.bonus);
+  $('#resReward').innerHTML = r.bonus
     ? `<span class="big">🏆</span><span>${t('perfectReward')}</span>`
     : `<span class="big">🎁</span><span>${t('normalReward')}</span>`;
 }
@@ -744,10 +740,10 @@ $('#logo').addEventListener('click', ()=>{
 });
 function openStaff(){
   const plays = loadPlays();
-  const perfect = plays.filter(p=>p.perfect).length;
+  const bonus = plays.filter(p=>p.bonus).length;
   const withInfo = plays.filter(p=>p.country||p.name||p.role).length;
   const avg = plays.length ? (plays.reduce((a,p)=>a+p.seconds,0)/plays.length).toFixed(1) : '–';
-  $('#staffGrid').innerHTML = `<div>Total plays<b>${plays.length}</b></div><div>Perfect (phone stand)<b>${perfect}</b></div>
+  $('#staffGrid').innerHTML = `<div>Total plays<b>${plays.length}</b></div><div>Keycap + phone stand<b>${bonus}</b></div>
     <div>Avg. time<b>${avg}s</b></div><div>Left info<b>${withInfo}</b></div>`;
   const byCat = CATEGORIES.map(c=>`${c.en}: <b>${plays.filter(p=>p.category===c.id).length}</b>`).join('<br>');
   const cc = {}; plays.forEach(p=>{ if(p.country) cc[p.country]=(cc[p.country]||0)+1; });
@@ -759,7 +755,7 @@ $('#staffClose').onclick = ()=> $('#staffModal').classList.remove('show');
 $('#staffClear').onclick = ()=>{ if(confirm('Delete ALL saved play records on this device? This cannot be undone. Export CSV first.')){ savePlays([]); openStaff(); } };
 $('#staffExport').onclick = ()=>{
   const plays = loadPlays();
-  const cols = ['ts','category','categoryName','seconds','score','mistakes','perfect','lang','country','name','role'];
+  const cols = ['ts','category','categoryName','seconds','mistakes','bonus','lang','country','name','role'];
   const esc = v => `"${String(v??'').replace(/"/g,'""')}"`;
   const csv = '﻿' + cols.join(',') + '\n' + plays.map(p=>cols.map(c=>esc(p[c])).join(',')).join('\n');
   const a = document.createElement('a');
