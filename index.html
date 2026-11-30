@@ -100,7 +100,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .feedback.good{color:var(--yellow)} .feedback.bad{color:var(--bad)}
 @keyframes fb{0%{opacity:0;transform:scale(.5) translateY(12px)}20%{opacity:1;transform:scale(1.12)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-8px)}}
 #play.choose-mode .feedback{display:none}
-.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;width:100%;max-width:1200px;margin:0 auto;padding:0 18px}
 .cat{--c:var(--teal);--c2:#5ee6d8;--cd:var(--tealDark);position:relative;overflow:hidden;background:linear-gradient(160deg,var(--c2) 0%,var(--c) 70%);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18);border-radius:var(--radius);box-shadow:0 7px 0 var(--cd);
   padding:14px 10px 12px;text-align:center;transition:transform .25s,opacity .25s,box-shadow .25s,background .25s;min-height:126px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
